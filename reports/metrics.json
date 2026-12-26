@@ -1,0 +1,32 @@
+{
+  "final_model": "xgboost_optuna [XGBClassifier]",
+  "cv": {
+    "cv_pr_auc_mean": 0.3096,
+    "cv_pr_auc_std": 0.0381,
+    "cv_f1": 0.3408,
+    "cv_roc_auc": 0.795,
+    "train_time_s": 0.2906
+  },
+  "threshold": 0.6005,
+  "calibration": {
+    "method": "sigmoid",
+    "cv_brier": 0.07970102978219602,
+    "methods_cv_brier": {
+      "identity": 0.1770369394912759,
+      "sigmoid": 0.07970102978219602,
+      "isotonic": 0.08025420852756397
+    }
+  },
+  "holdout": {
+    "n_test": 800,
+    "pr_auc": 0.2851863348998953,
+    "roc_auc": 0.8141493055555555,
+    "f1_at_threshold": 0.3481781376518219,
+    "positive_rate": 0.1
+  },
+  "shap": {
+    "status": "ok",
+    "model_family": "XGBClassifier",
+    "n_sample_rows": 400
+  }
+}

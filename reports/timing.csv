@@ -1,0 +1,4 @@
+model,cv_pr_auc_mean,train_time_s,model_size_mb,predict_latency_ms_per_record
+xgboost_optuna,0.3096,0.05,0.137,0.0049
+mi_top70_XGBClassifier,0.3096,0.26,0.138,0.0055
+random_forest_tuned,0.3029,0.21,11.068,0.0292

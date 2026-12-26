@@ -1,0 +1,29 @@
+slice_column,slice_value,n,n_positive,actual_positive_rate,mean_predicted_proba,pr_auc,f1_at_threshold
+country,Australia,82,5,0.061,0.3747,0.4566,0.2857
+country,Bangladesh,153,17,0.1111,0.3881,0.3147,0.3556
+country,Brazil,132,9,0.0682,0.4175,0.4928,0.4
+country,Canada,154,18,0.1169,0.3975,0.5204,0.4167
+country,Egypt,93,10,0.1075,0.4198,0.3774,0.4706
+country,France,99,8,0.0808,0.3947,0.298,0.3704
+country,Germany,183,10,0.0546,0.3805,0.2475,0.3243
+country,India,324,36,0.1111,0.4014,0.2875,0.3564
+country,Indonesia,131,12,0.0916,0.4291,0.3207,0.3556
+country,Kenya,139,17,0.1223,0.4054,0.364,0.4444
+country,Malaysia,91,9,0.0989,0.4296,0.3617,0.4
+country,Nigeria,130,18,0.1385,0.4084,0.4066,0.4681
+country,Pakistan,400,39,0.0975,0.3915,0.2947,0.367
+country,Philippines,164,21,0.128,0.4183,0.3619,0.4211
+country,South Africa,92,10,0.1087,0.4261,0.3925,0.4118
+country,Turkey,89,12,0.1348,0.4039,0.3684,0.3448
+country,UAE,113,14,0.1239,0.4097,0.3946,0.381
+country,United Kingdom,183,22,0.1202,0.3802,0.3636,0.3846
+country,United States,315,21,0.0667,0.3934,0.2885,0.2632
+country,Vietnam,133,13,0.0977,0.3839,0.3217,0.3871
+income_bracket,High,310,42,0.1355,0.4037,0.45,0.5098
+income_bracket,Low,481,49,0.1019,0.3979,0.2134,0.3308
+income_bracket,Lower-Middle,790,74,0.0937,0.4045,0.2921,0.322
+income_bracket,Middle,981,94,0.0958,0.4011,0.3186,0.4028
+income_bracket,Upper-Middle,638,62,0.0972,0.3928,0.3389,0.3696
+gender,Female,1381,137,0.0992,0.4012,0.2629,0.3558
+gender,Male,1696,170,0.1002,0.3996,0.3235,0.3852
+gender,Other/Prefer not to say,123,14,0.1138,0.3946,0.4317,0.5128

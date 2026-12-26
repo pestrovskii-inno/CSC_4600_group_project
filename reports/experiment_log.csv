@@ -1,0 +1,14 @@
+exp_id,change,cv_pr_auc_mean,cv_pr_auc_std,cv_f1,train_time_s,kept,notes
+E0,dummy_majority (zoo),0.1003,0.0006,0.0,0.13,True,
+E1,logistic_regression (zoo),0.27,0.038,0.3305,0.16,True,
+E2,decision_tree (zoo),0.1804,0.0165,0.2916,0.22,False,
+E3,random_forest (zoo),0.2773,0.0442,0.2502,1.53,True,
+E4,xgboost (zoo),0.231,0.0378,0.2602,0.76,False,
+E5,RandomizedSearchCV tuned random_forest,0.3029,0.05,0.3718,1.27,True,"params=max_depth=None, max_features=sqrt, min_samples_leaf=5; search best=0.3029"
+E5,RandomizedSearchCV tuned xgboost,0.2871,0.0449,0.359,1.19,False,"params=colsample_bytree=0.5, learning_rate=0.01, max_depth=6, min_child_weight=5, reg_lambda=1.0, subsample=0.8; search best=0.2871"
+E6,Optuna TPE tuned xgboost (xgboost_tuned led CV before tuning),0.3096,0.0381,0.3408,0.29,True,"params=colsample_bytree=0.6368781884008173, learning_rate=0.014213872071040485, max_depth=3, min_child_weight=6, n_estimators=100, reg_lambda=1.4385306043596442, subsample=0.7489219465184318"
+E7,mutual-information top-10 filter + XGBClassifier,0.3039,0.0465,0.3326,1.09,False,
+E7,mutual-information top-20 filter + XGBClassifier,0.2928,0.0296,0.3336,1.11,False,
+E7,mutual-information top-40 filter + XGBClassifier,0.2953,0.033,0.3372,1.21,False,
+E7,mutual-information top-70 filter + XGBClassifier,0.3096,0.0381,0.3408,1.23,False,best k=70
+E10,"drop proxy columns ['coping_mechanism', 'open_to_ai_collaboration'] from xgboost_optuna",0.3096,0.0455,0.3356,0.28,False,"delta PR-AUC vs full features: -0.0000 (features kept, audit only)"

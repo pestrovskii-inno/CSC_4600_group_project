@@ -1,0 +1,19 @@
+{
+  "n_rows": 4000,
+  "n_columns": 27,
+  "n_missing_by_column": {
+    "reskilling_platform": 831
+  },
+  "n_duplicate_ids": 0,
+  "n_duplicate_rows": 0,
+  "target_counts": {
+    "No": 3599,
+    "Yes": 401
+  },
+  "positive_rate": 0.1003,
+  "date_min": "2025-09-01",
+  "date_max": "2026-06-29",
+  "n_weeks": 44,
+  "min_weekly_responses": 10,
+  "max_weekly_responses": 109
+}

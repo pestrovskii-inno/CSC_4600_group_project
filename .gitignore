@@ -1,0 +1,36 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Virtual environments
+.venv
+
+# Local secrets
+.env
+
+# Derived pipeline outputs (regenerable via `uv run group-project prepare`)
+data/prepared/
+
+# Model artifacts (oversized binaries, regenerable)
+*.joblib
+*.pkl
+models/
+
+# OS
+.DS_Store
+
+# Data is downloaded by the first notebook via kagglehub, not committed
+data/raw/
+
+# Compiled report PDF
+report/*.pdf
+
+# Internal working notes (not part of the submission)
+coordination/
+.opencode/

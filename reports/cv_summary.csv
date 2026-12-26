@@ -1,0 +1,7 @@
+model,cv_pr_auc_mean,cv_pr_auc_std,cv_f1,cv_roc_auc,train_time_s
+random_forest,0.2773,0.0442,0.2502,0.7826,1.3291
+logistic_regression,0.27,0.038,0.3305,0.7621,0.1354
+hist_gradient_boosting,0.2402,0.0343,0.1267,0.7567,1.2834
+xgboost,0.231,0.0378,0.2602,0.7378,0.7288
+decision_tree,0.1804,0.0165,0.2916,0.6691,0.1635
+dummy_majority,0.1003,0.0006,0.0,0.5,0.1208

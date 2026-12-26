@@ -1,0 +1,464 @@
+% CSC4600 Mini Project, Group 4. Submit the compiled PDF as CSC4600_MP_Group04.pdf.
+% Team details pending: fill the member macros below, drop the four member photos
+% into report/figures/, and place the three dashboard screenshots in report/figures/
+% under the exact file names used in section 6.
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{placeins}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+
+\newcommand{\GroupNumber}{4}
+\newcommand{\ProjectTitle}{AI Job Anxiety and Career Adaptation: Predicting Career-Switch Intent and Projecting Workforce Risk}
+\newcommand{\Stakeholder}{Director of Workforce Planning and Learning \& Development, multinational employer}
+
+% Member details pending team input.
+\newcommand{\MemberOneName}{Team member 1 name}
+\newcommand{\MemberOneMatric}{Matric number}
+\newcommand{\MemberOnePhoto}{figures/member1.jpg}
+\newcommand{\MemberOneRole}{Team member 1 role}
+\newcommand{\MemberTwoName}{Team member 2 name}
+\newcommand{\MemberTwoMatric}{Matric number}
+\newcommand{\MemberTwoPhoto}{figures/member2.jpg}
+\newcommand{\MemberTwoRole}{Team member 2 role}
+\newcommand{\MemberThreeName}{Team member 3 name}
+\newcommand{\MemberThreeMatric}{Matric number}
+\newcommand{\MemberThreePhoto}{figures/member3.jpg}
+\newcommand{\MemberThreeRole}{Team member 3 role}
+\newcommand{\MemberFourName}{Team member 4 name}
+\newcommand{\MemberFourMatric}{Matric number}
+\newcommand{\MemberFourPhoto}{figures/member4.jpg}
+\newcommand{\MemberFourRole}{Team member 4 role}
+
+\newcommand{\memberphoto}[1]{%
+  \IfFileExists{#1}%
+    {\includegraphics[width=2.6cm,height=3.4cm,keepaspectratio]{#1}}%
+    {\fbox{\parbox[c][3.2cm][c]{2.3cm}{\centering\small Passport\\photo}}}}
+
+\newcommand{\pendingbox}[2]{%
+  \fbox{\parbox[c][#1][c]{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{\centering\small\itshape #2}}}
+
+\newenvironment{references}{%
+  \section*{References}
+  \begin{list}{}{%
+    \setlength{\leftmargin}{1.5em}%
+    \setlength{\itemindent}{-1.5em}%
+    \setlength{\itemsep}{3pt}%
+    \setlength{\parsep}{0pt}%
+    \setlength{\topsep}{4pt}}}%
+  {\end{list}}
+
+\begin{document}
+
+% ---------------------------- Title page -------------------------------------
+\begin{titlepage}
+\centering
+{\large CSC4600 Data Mining \par}
+\vspace{4pt}
+{\large Mini Project Report \par}
+\vspace{26pt}
+{\Huge\bfseries \ProjectTitle \par}
+\vspace{26pt}
+{\large Stakeholder: \Stakeholder \par}
+\vspace{10pt}
+{\large Group \GroupNumber \par}
+\vspace{30pt}
+
+\begin{tabular}{cccc}
+\memberphoto{\MemberOnePhoto} & \memberphoto{\MemberTwoPhoto} & \memberphoto{\MemberThreePhoto} & \memberphoto{\MemberFourPhoto} \\[6pt]
+\textbf{\MemberOneName} & \textbf{\MemberTwoName} & \textbf{\MemberThreeName} & \textbf{\MemberFourName} \\
+\small \MemberOneMatric & \small \MemberTwoMatric & \small \MemberThreeMatric & \small \MemberFourMatric \\
+\small \MemberOneRole & \small \MemberTwoRole & \small \MemberThreeRole & \small \MemberFourRole \\
+\end{tabular}
+
+\vfill
+\end{titlepage}
+
+% ---------------------------- Introduction -----------------------------------
+\section{Introduction}
+
+Our stakeholder is the director of workforce planning and learning and development at a multinational employer with staff in twenty countries and twelve industries. The director must decide where to invest in reskilling programmes and mental-health support, and how the share of employees at risk of leaving the company will move over the coming months. Both decisions are currently made without a measured view of who is at risk or where the risk is heading.
+
+We answer two questions with one survey dataset. The prediction question asks which professionals are likely to switch careers within the next two years, judged from their survey profile. The projection question asks how the weekly share of respondents at career-switch risk will evolve over the next eight weeks. The data comes from the public AI Job Anxiety and Career Adaptation Dataset on Kaggle, a synthetic survey of 4,000 working professionals across 27 attributes collected between September 2025 and June 2026 (Hamnamunir, n.d.). One respondent in ten answers Yes to the career-switch question, which shapes every modelling choice we make.
+
+We set measurable targets before modelling. Because the classes are so unbalanced, the primary classification metric is the area under the precision-recall curve, PR-AUC, measured with five-fold cross-validation; F1 at a tuned decision threshold and ROC-AUC are secondary. For the projection we require a method that beats a naive benchmark on the most recent weeks and publishes prediction intervals at nominal coverage. Table~\ref{tab:targets} lists the targets together with their baselines.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Success metrics set before modelling.}
+\label{tab:targets}
+\begin{tabular}{llll}
+\toprule
+Area & Metric & Baseline & Target \\
+\midrule
+Prediction & PR-AUC, 5-fold CV & 0.100 & $\geq 0.35$ \\
+Prediction & F1, positive class, tuned threshold & 0.000 & $\geq 0.40$ \\
+Projection & RMSE, last 8 weeks & naive forecast & beat naive \\
+Projection & Interval coverage & none & near nominal 80\,\%/95\,\% \\
+Dashboard & Three views, filters, scenario selector & none & runs without retraining \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The report proceeds as follows. Section~\ref{sec:data} documents the data and the leakage-free preparation pipeline. Section~\ref{sec:modelling} covers the predictive models, the improvement experiments and the explanation of the final model. Section~\ref{sec:projection} builds and validates the projection. Section~\ref{sec:dashboard} presents the dashboard, and Section~\ref{sec:evaluation} evaluates the work against the targets and the responsible data mining checklist.
+
+% ---------------------------- Data and preparation ---------------------------
+\label{sec:data}
+\section{Data and Preparation}
+
+\subsection{Data card}
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Data card for the survey dataset.}
+\label{tab:datacard}
+\begin{tabular}{ll}
+\toprule
+Property & Value \\
+\midrule
+Source & Kaggle, AI Job Anxiety and Career Adaptation Dataset (Hamnamunir, n.d.) \\
+Size & 4{,}000 rows $\times$ 27 columns \\
+Population & Professionals in 20 countries, 12 industries \\
+Period & 1 September 2025 to 29 June 2026, 44 weeks \\
+Target & \texttt{likely\_to\_switch\_career\_next\_2yrs}: 401 Yes, 3{,}599 No \\
+Positive rate & 10.0\,\% \\
+Time dimension & \texttt{survey\_date}, aggregated weekly into 44 buckets \\
+Missing values & \texttt{reskilling\_platform}: 831 of 4{,}000, 20.8\,\% \\
+Duplicates & None, neither by identifier nor by full row \\
+Identifiers & \texttt{respondent\_id} dropped; no personal identifiers present \\
+Privacy & Synthetic, de-identified public data \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The dataset is synthetic, generated with realistic correlations between attitudes and the career-switch label, and its own documentation says so. We treat every finding as methodological rather than as a real labour-market result, and we return to this point in the evaluation. The coverage satisfies the project requirements: well above the minimum size, a clear binary target, and a date column spanning 44 weekly points, enough to aggregate and project.
+
+\subsection{Quality findings}
+
+Three findings drove the preparation decisions. First, the only column with missing values is \texttt{reskilling\_platform}, with 831 blanks out of 4{,}000. All 831 are stored in the raw file as the literal string \texttt{None}, which the loader parses into NaN, so the file holds one representation of absence rather than two. We map that single pool into one explicit no-platform category instead of imputing. Second, there are no duplicate records by identifier or by full row, so no deduplication was needed. Third, the target is heavily skewed at 10.0\,\% positive, and the weekly volume behind the projection is thin: between 10 and 109 responses per week, about 91 on average, which translates into roughly nine positive answers per week. The projection therefore works with a noisy share series, and the intervals we report later matter as much as the point forecast.
+
+\subsection{Preparation pipeline}
+
+The pipeline drops \texttt{respondent\_id} immediately because an identifier carries no signal. It excludes \texttt{survey\_date} from the classification features: the target is a stated two-year intention, the interview date does not drive it, and leaving the date in would invite temporal leakage. The date is used only afterwards, to aggregate the series for the projection. Income bracket, education level and AI exposure are ordered attributes and are encoded ordinally, because one-hot encoding would spend thirteen columns on a variable that already has a natural order. Nominal attributes are one-hot encoded with unseen categories mapped safely to zeros, and the two spellings of the no-platform situation are merged into one category. Numeric attributes receive median imputation and standardisation, and any residual categorical gap receives most-frequent imputation.
+
+Every stateful transformer lives inside a single pipeline object and is fitted only on the training folds, never on the full dataset. All experiments share one five-fold stratified folds object with shuffling and seed 42, so every improvement in Section~\ref{sec:modelling} is measured on identical splits. The 800-row holdout from the stratified 80/20 split with seed 42 is scored exactly once, after all tuning and selection are finished. Automated leakage tests in the test suite check that a transformer fitted on one fold transfers correctly to another and that no feature is derived from the target.
+
+% ---------------------------- Predictive modelling ---------------------------
+\label{sec:modelling}
+\section{Predictive Modelling}
+
+\subsection{Baseline and techniques}
+
+We compared six models under one protocol: a majority-class dummy as the floor, logistic regression with balanced class weights as an interpretable linear model, a single decision tree, a random forest as a bagging ensemble, and two boosting ensembles, XGBoost and the histogram gradient boosting variant of scikit-learn (Pedregosa et al., 2011; Chen \& Guestrin, 2016). Table~\ref{tab:zoo} reports the five-fold results.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Cross-validated comparison of the model zoo, mean $\pm$ standard deviation over the same five folds.}
+\label{tab:zoo}
+\begin{tabular}{lcccc}
+\toprule
+Model & PR-AUC & F1 & ROC-AUC & Train time, s \\
+\midrule
+Dummy, majority & 0.100 $\pm$ 0.001 & 0.000 & 0.500 & 0.12 \\
+Logistic regression, balanced & 0.270 $\pm$ 0.038 & 0.331 & 0.762 & 0.14 \\
+Decision tree & 0.180 $\pm$ 0.017 & 0.292 & 0.669 & 0.16 \\
+Random forest, balanced & 0.277 $\pm$ 0.044 & 0.250 & 0.783 & 1.33 \\
+Hist gradient boosting & 0.240 $\pm$ 0.034 & 0.127 & 0.757 & 1.28 \\
+XGBoost, default & 0.231 $\pm$ 0.038 & 0.260 & 0.738 & 0.73 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The ensembles rank respondents better than the single models, and the random forest posts the best PR-AUC of the zoo at 0.277, but the linear model converts its ranking into the best F1 at the default threshold. The single tree overfits and the two boosters start below the forest. The pattern already suggests that tuning the booster's shallow-tree regime, rather than its default, is where the headroom is.
+
+\subsection{Improvement experiments}
+
+Thirteen logged runs cover the four improvement areas, each changing one thing at a time against the previous best on the same folds and the same metric. Table~\ref{tab:log} is the complete log including the runs we did not keep, and Figure~\ref{fig:path} traces the running best from the dummy baseline to the final model.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Experiment log. Every run uses the same folds and the same PR-AUC metric.}
+\label{tab:log}
+\begin{tabular}{llcccc}
+\toprule
+ID & Change from previous best & CV PR-AUC & CV F1 & Train, s & Kept \\
+\midrule
+E0 & Dummy majority & 0.100 $\pm$ 0.001 & 0.000 & 0.13 & yes \\
+E1 & Logistic regression, balanced & 0.270 $\pm$ 0.038 & 0.331 & 0.16 & yes \\
+E2 & Decision tree & 0.180 $\pm$ 0.017 & 0.292 & 0.22 & no \\
+E3 & Random forest, balanced & 0.277 $\pm$ 0.044 & 0.250 & 1.53 & yes \\
+E4 & XGBoost, default & 0.231 $\pm$ 0.038 & 0.260 & 0.76 & no \\
+E5 & Random search on the forest & 0.303 $\pm$ 0.050 & 0.372 & 1.27 & yes \\
+E5 & Random search on XGBoost & 0.287 $\pm$ 0.045 & 0.359 & 1.19 & no \\
+E6 & Optuna TPE on XGBoost & 0.310 $\pm$ 0.038 & 0.341 & 0.29 & yes \\
+E7 & Mutual-information filter, top 10 & 0.304 $\pm$ 0.047 & 0.333 & 1.09 & no \\
+E7 & Mutual-information filter, top 20 & 0.293 $\pm$ 0.030 & 0.334 & 1.11 & no \\
+E7 & Mutual-information filter, top 40 & 0.295 $\pm$ 0.033 & 0.337 & 1.21 & no \\
+E7 & Mutual-information filter, top 70 & 0.310 $\pm$ 0.038 & 0.341 & 1.23 & no \\
+E10 & Drop the two proxy-suspect columns & 0.310 $\pm$ 0.046 & 0.336 & 0.28 & no \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/improvement_path.png}
+\caption{Improvement path from the dummy baseline to the final model, one change at a time on the same folds. Bars show the mean CV PR-AUC with the standard deviation across folds; the line marks the running best.}
+\label{fig:path}
+\end{figure}
+
+\textbf{Tuning.} Randomised search inside cross-validation lifted the random forest from 0.277 to 0.303 with moderate depth and a minimum of five samples per leaf, and lifted default XGBoost from 0.231 to 0.287. Bayesian optimization with Optuna's TPE sampler, run for 40 trials on the booster inside the same folds, reached 0.310 $\pm$ 0.038 and became the final model (Akiba et al., 2019). The best settings favour regularization over capacity: depth 3, a learning rate of 0.014, 100 trees, subsample 0.75, column sampling 0.64, a minimum child weight of 6 and $\lambda = 1.44$.
+
+\textbf{Feature selection.} A mutual-information filter sweep kept the $k$ highest-scoring features of the encoded matrix for $k$ in 10, 20, 40 and 70. Small subsets lost signal, and the top-70 variant tied the full set at 0.310 with no gain, so the final model keeps every feature. We also audited the two behavioural columns that looked like weak proxies for the target: respondents whose coping mechanism is career-change planning answer Yes at 13.4\,\% against a 10.0\,\% base, and those not open to AI collaboration at 13.5\,\%. Dropping both left CV PR-AUC unchanged at 0.310 with a difference of 0.0000 to four decimals, so we kept the features and documented the audit rather than silently carrying a leakage risk.
+
+\textbf{Combination of techniques.} The ensemble evidence comes from the bagging and boosting families measured against the single models on identical folds. The tuned boosting ensemble beats the tuned bagging ensemble, 0.310 against 0.303, with a comparable spread across folds, and both beat the single linear model and the single tree on the primary metric. The spread also matters: the forest's fold-to-fold standard deviation of 0.044 and the booster's 0.038 are both wide relative to the gaps between models, which is why we treat the tuning gains, not the zoo ranking, as the reliable evidence.
+
+\textbf{Efficiency.} Table~\ref{tab:timing} measures training time, model size and per-record prediction latency for the three leading candidates.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Efficiency of the leading candidates.}
+\label{tab:timing}
+\begin{tabular}{lcccc}
+\toprule
+Model & CV PR-AUC & Train, s & Size, MB & Latency, ms/record \\
+\midrule
+XGBoost, Optuna-tuned & 0.310 & 0.05 & 0.137 & 0.0049 \\
+Mutual-information top 70 + XGBoost & 0.310 & 0.26 & 0.138 & 0.0055 \\
+Random forest, tuned & 0.303 & 0.21 & 11.068 & 0.0292 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The tuned booster scores higher while being roughly eighty times smaller and six times faster per record than the tuned forest. For a dashboard that scores individual profiles interactively and keeps several fitted models in memory, the choice is clear.
+
+\subsection{Final model}
+
+The final model is the Optuna-tuned XGBoost classifier refitted on the full training split. Its decision threshold was tuned to 0.6005 on out-of-fold predictions to maximise F1 and then frozen. Scored once on the untouched holdout of 800 rows, it reaches PR-AUC 0.285, ROC-AUC 0.814 and F1 0.348 at the tuned threshold. The holdout PR-AUC sits below the cross-validated 0.310 by less than one fold-to-fold standard deviation, which is what we expect from a single 800-row draw of a noisy problem.
+
+Probabilities used in the dashboard are recalibrated with a sigmoid method chosen by cross-validated Brier score: 0.0797 calibrated against 0.1770 for the raw out-of-fold probabilities, with isotonic regression close behind at 0.0803 (Pedregosa et al., 2011). Figure~\ref{fig:calibration} shows the reliability curve. We handled class imbalance with balanced class weights and downstream threshold tuning rather than the resampling algorithms of imbalanced-learn (Lema\^itre et al., 2017).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.55\linewidth]{figures/calibration.png}
+\caption{Reliability curve of the out-of-fold probabilities of the final model.}
+\label{fig:calibration}
+\end{figure}
+
+SHAP values explain the model to the stakeholder (Lundberg \& Lee, 2017). Figure~\ref{fig:shap} ranks the features by mean absolute contribution: the AI anxiety score dominates with 0.496, followed by burnout at 0.158, job satisfaction at 0.112, the perceived replaceability of the job at 0.087 and the perceived threat level at 0.046. Permutation importance agrees on the ordering, putting the anxiety score first at 0.138 with every demographic feature far behind. The model judges risk by how people feel about AI and their work, not by who they are or where they live, and the dashboard turns each prediction into exactly this breakdown for the profile being scored.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.8\linewidth]{figures/shap_summary.png}
+\caption{Global SHAP importance of the final model, top 15 features.}
+\label{fig:shap}
+\end{figure}
+
+\FloatBarrier
+
+% ---------------------------- Projection -------------------------------------
+\label{sec:projection}
+\section{Projection}
+
+\subsection{The series and what is in it}
+
+We aggregate the 4{,}000 responses into 44 weekly buckets from September 2025 to June 2026 and project the share of respondents answering Yes. The series averages 0.100 with a weekly standard deviation of 0.027. There is no trend to project: a Spearman rank correlation between the week index and the share gives a p-value of 0.575, monthly shares oscillate between 8.6\,\% and 11.6\,\% without direction, and none of the numeric features correlates significantly with the date. With fewer than twelve months of history an annual season is untestable, and we report its absence as a finding rather than fitting for one. With about nine positive answers per week, most of the week-to-week movement is binomial noise around a stable level, so the honest projection is a stable share with an uncertainty band.
+
+\subsection{Methods and validation}
+
+We fit two forecasting methods, a damped-trend Holt exponential smoothing model and a SARIMA model, and benchmark both against a naive last-value forecast and the mean of the full history (Seabold \& Perktold, 2010). Validation is a rolling-origin backtest: train on weeks 1 to $t$, forecast $t+1$ to $t+4$, step the origin forward by four weeks, and repeat for ten origins. The last two origins form the final validation window of eight recent weeks required by the brief. Table~\ref{tab:backtest} reports RMSE over all origins and over the last eight weeks, MAE on the same window, and the observed coverage of the nominal 80\,\% and 95\,\% intervals.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Rolling-origin backtest of the projection methods.}
+\label{tab:backtest}
+\begin{tabular}{lccccc}
+\toprule
+Method & RMSE all origins & RMSE last 8 & MAE last 8 & Coverage 80\,\% & Coverage 95\,\% \\
+\midrule
+Damped Holt & 0.0368 & 0.0295 & 0.0224 & 0.625 & 0.875 \\
+Mean of history & 0.0287 & 0.0275 & 0.0205 & 0.875 & 1.000 \\
+Naive, last value & 0.0376 & 0.0273 & 0.0210 & 1.000 & 1.000 \\
+SARIMA & 0.1153 & 0.0305 & 0.0233 & 0.625 & 0.875 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The result is a negative one and we report it as such. On the last eight weeks the naive forecast, at 0.0273 RMSE, beats both statistical methods, and the mean of history is nearly as good; across all origins the flat mean of history is the strongest of the four. On a stationary series dominated by binomial noise there is no structure for a smoothing model to exploit, and the best point forecast is close to the historical average. Among the two genuine forecasting methods the damped Holt model has the lower error on the final window, so it produces the published forecast, but we flag openly that it fails to beat the naive benchmark. Its intervals also under-cover, catching 62.5\,\% of outcomes at the nominal 80\,\% level and 87.5\,\% at 95\,\%, because a smoother's error bands are too narrow for series this noisy.
+
+\subsection{The eight-week forecast}
+
+Figure~\ref{fig:projection} shows the 44-week history, the eight-week forecast with both interval bands, and the backtest error per method. The forecast is flat at 0.103, within a narrow 0.1025 to 0.1028 across the horizon, with an 80\,\% band of 0.069 to 0.137 and a 95\,\% band of 0.051 to 0.154 by the end of August 2026. The reading for the stakeholder is that weekly career-switch risk stays near one in ten, and that any single week can land anywhere between roughly 0.05 and 0.15. The value of the projection is the honest range, not a trend line.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/projection.png}
+\caption{Weekly career-switch risk share with the eight-week forecast of the chosen method, 80\,\% and 95\,\% bands, and the rolling-origin backtest error per method.}
+\label{fig:projection}
+\end{figure}
+
+\subsection{Reskilling what-if scenario}
+
+The what-if scenario reuses the final classifier to probe how a reskilling investment would move predicted risk on the 800-row holdout population. With the observed features the predicted share is 0.404. Raising every respondent's monthly reskilling hours by five moves it to 0.410, a shift of $+0.65$ percentage points; raising them by ten gives $+0.57$ percentage points; and additionally switching the recorded coping mechanism to active upskilling leaves the total at $+0.59$ percentage points. The effect is not uniform across segments: under the ten-hour scenario it reaches $+1.42$ percentage points in manufacturing and $+0.77$ in retail, but only $+0.12$ in technology, $+0.06$ in healthcare and $-0.02$ in education.
+
+Extra hours raise predicted risk rather than lowering it, and the same pattern appears descriptively: respondents recording no reskilling hours carry a mean predicted probability of 0.34, those with at least three hours 0.40. The explanation is self-selection in the data. Employees who already feel at risk are the ones investing in reskilling, so the model has learned that hours track risk, not that hours cause it. We report the scenario exactly as measured, as a sensitivity probe of the model and of the data's composition, and explicitly not as evidence that a reskilling programme would increase or decrease actual attrition.
+
+% ---------------------------- Dashboard --------------------------------------
+\label{sec:dashboard}
+\section{Dashboard}
+
+The dashboard is a Streamlit application with Plotly charts (Streamlit, n.d.). It reads the fitted models and the report artifacts only, trains nothing at runtime, and therefore runs live from the committed state of the repository. Sidebar filters for country, industry, income bracket and AI exposure apply across all three views.
+
+The overview view answers where the risk sits. KPI cards summarise the response volume, the switch share and the highest-risk segments, and distribution and category charts break the risk down by country, industry, income and AI exposure, all responsive to the sidebar filters. The prediction view is a risk calculator: the stakeholder fills in a professional's profile, reads the calibrated probability of a career switch against the tuned threshold, and opens a SHAP breakdown that shows which answers pushed the score up or down. A selector switches between the baseline forest and the final tuned booster, making the value of the tuning experiments directly visible. The projection view carries the 44-week history with the eight-week forecast and its bands, the backtest comparison of the methods, and the reskilling what-if as a live slider over the holdout population.
+
+\begin{figure}[htbp]
+\centering
+\IfFileExists{figures/dashboard_overview.png}%
+  {\includegraphics[width=\linewidth]{figures/dashboard_overview.png}}%
+  {\pendingbox{5.2cm}{Screenshot to be added: \texttt{figures/dashboard\_overview.png}}}
+\caption{Overview view of the dashboard.}
+\label{fig:dash-overview}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\IfFileExists{figures/dashboard_prediction.png}%
+  {\includegraphics[width=\linewidth]{figures/dashboard_prediction.png}}%
+  {\pendingbox{5.2cm}{Screenshot to be added: \texttt{figures/dashboard\_prediction.png}}}
+\caption{Prediction view of the dashboard with the risk calculator and the SHAP breakdown.}
+\label{fig:dash-prediction}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\IfFileExists{figures/dashboard_projection.png}%
+  {\includegraphics[width=\linewidth]{figures/dashboard_projection.png}}%
+  {\pendingbox{5.2cm}{Screenshot to be added: \texttt{figures/dashboard\_projection.png}}}
+\caption{Projection view of the dashboard with the forecast, the backtest comparison and the what-if scenario.}
+\label{fig:dash-projection}
+\end{figure}
+
+\FloatBarrier
+
+% ---------------------------- Evaluation -------------------------------------
+\label{sec:evaluation}
+\section{Evaluation and Responsible Data Mining}
+
+\subsection{Results against the success metric}
+
+Table~\ref{tab:outcomes} states every target against what was achieved. All three modelling targets were missed, and we disclose each one rather than redefining it.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Targets versus achieved results.}
+\label{tab:outcomes}
+\begin{tabular}{lll}
+\toprule
+Target & Achieved & Verdict \\
+\midrule
+PR-AUC $\geq 0.35$ in 5-fold CV & 0.310 $\pm$ 0.038 & missed \\
+F1 $\geq 0.40$ at tuned threshold & 0.348 on the holdout & missed \\
+Beat the naive RMSE on the last 8 weeks & naive 0.0273 vs damped Holt 0.0295 & missed \\
+Interval coverage near 80\,\% / 95\,\% & 0.625 / 0.875 & under-covered \\
+Three dashboard views, filters, scenario, no retraining & runs from fitted artifacts & met \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The misses share one cause. With a 10\,\% positive rate and attitudinal features carrying a real but moderate signal, the model ranks respondents well, ROC-AUC 0.814 on the holdout, yet converts that ranking into only moderate precision and recall on the rare positive class. Tuning bought a genuine improvement, 0.310 against the 0.277 of the untuned forest, but the ceiling set by the data sits below 0.35. On the projection side, a stationary series with about nine positives per week gives the naive benchmark a strong hand, and neither statistical method beat it; the damped Holt model was kept for its interval output with its defeat disclosed. The under-coverage of its intervals is reported alongside the forecast so that any reader can discount the bands appropriately.
+
+\subsection{Responsible data mining}
+
+\textbf{Synthetic data and framing.} The dataset is synthetic and its own documentation says so. Every number in this report is framed as a property of a method demonstrated on simulated data, not as a real labour-market finding.
+
+\textbf{Privacy.} The data is public and de-identified, carries no personal identifiers, and the only identifier-shaped column was dropped. Nothing leaves the repository: no personal data is uploaded to any external service.
+
+\textbf{Proxy audit.} Two behavioural columns correlated weakly with the target: the career-change-planning coping group at 13.4\,\% positive and the not-open-to-AI-collaboration group at 13.5\,\%, against a 10.0\,\% base. The drop-ablation run E10 measured the effect of removing both at 0.0000 in PR-AUC, so the features stay with the audit documented, and no column acts as a stand-in for the label.
+
+\textbf{Per-group results.} Table~\ref{tab:fairness} slices the out-of-fold evaluation on the training split by gender and income. The model's mean predicted probability sits in a narrow band, 0.39 to 0.41, in every slice, and actual positive rates differ only modestly, from 0.094 to 0.136, with the high-income slice at the top. Discrimination quality does vary by slice: PR-AUC ranges from 0.213 in the low-income slice to 0.450 in the high-income slice, and country slices range from 0.248 in Germany to 0.520 in Canada, though most of that spread is consistent with small slice sizes rather than with systematic bias. The income gradient is the one pattern we would monitor in a production setting.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Fairness slices of the out-of-fold evaluation on the training split.}
+\label{tab:fairness}
+\begin{tabular}{llcccc}
+\toprule
+Slice & Value & n & Actual rate & Mean predicted & PR-AUC \\
+\midrule
+Gender & Female & 1{,}381 & 0.099 & 0.401 & 0.263 \\
+Gender & Male & 1{,}696 & 0.100 & 0.400 & 0.324 \\
+Gender & Other / not stated & 123 & 0.114 & 0.395 & 0.432 \\
+Income & Low & 481 & 0.102 & 0.398 & 0.213 \\
+Income & Lower-middle & 790 & 0.094 & 0.405 & 0.292 \\
+Income & Middle & 981 & 0.096 & 0.401 & 0.319 \\
+Income & Upper-middle & 638 & 0.097 & 0.393 & 0.339 \\
+Income & High & 310 & 0.136 & 0.404 & 0.450 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Stated intent versus behaviour.} The target is a stated two-year intention, not observed attrition. A screening score built on it should prompt a conversation, not a decision about a person.
+
+\subsection{Reproducibility and limitations}
+
+Preparation and projection stages re-run from the committed code and data reproduce every committed artifact byte for byte, and re-scoring the rebuilt holdout split with the saved final pipeline reproduces the holdout numbers to seven decimal places. Seeds are fixed at 42 for the split, the folds and every estimator that accepts one. The four committed notebooks execute the full path in order, and the first one fetches the dataset from Kaggle so a fresh clone runs without manual downloads. The test suite passes 19 of 19 checks.
+
+The limitations follow from the data. The survey is synthetic, so the coefficients and the scenario carry no real-world evidence; the 44-week history cannot support trend or seasonal claims; the single labelled intention is a weak proxy for actual behaviour; the what-if scenario is confounded by self-selection; and the published intervals under-cover at the nominal levels.
+
+% ---------------------------- Conclusion -------------------------------------
+\section{Conclusion and Recommendations}
+
+We built the full pipeline from a raw survey to an explained classifier, a validated projection and a live dashboard. The final Optuna-tuned XGBoost model ranks career-switch risk with a holdout ROC-AUC of 0.814 and explains itself through SHAP: anxiety, burnout, job satisfaction and perceived replaceability drive the score, demographics barely register. The projection established that weekly risk is stable near 10\,\% with no trend or season to exploit, published an eight-week forecast with both uncertainty bands, and showed honestly that a naive benchmark is not beaten on this series. All three numeric targets were missed and are disclosed with their causes.
+
+For the stakeholder we recommend four things. Use the risk score as a screening aid that opens conversations, not as a verdict on individuals, and read it together with the SHAP breakdown rather than the number alone. Focus wellbeing and reskilling attention on the signals the model actually weights: sustained anxiety, burnout and low satisfaction. Watch the income gradient in model quality and re-check it if the population shifts. Treat the projection as a stable-risk statement with a wide per-week range, and keep the naive benchmark in the loop as the standard any future method must beat.
+
+Future work should replace the stated intention with observed behaviour, extend the series or join an external labour-market series so the projection has structure to learn, and evaluate any intervention with a design that can separate self-selection from effect.
+
+% ---------------------------- References -------------------------------------
+\begin{references}
+
+\item Akiba, T., Sano, S., Yanase, T., Ohta, T., \& Koyama, M. (2019). Optuna: A next-generation hyperparameter optimization framework. In \emph{Proceedings of the 25th ACM SIGKDD International Conference on Knowledge Discovery \& Data Mining} (pp. 2623--2631). ACM. \url{https://doi.org/10.1145/3292500.3330701}
+
+\item Chen, T., \& Guestrin, C. (2016). XGBoost: A scalable tree boosting system. In \emph{Proceedings of the 22nd ACM SIGKDD International Conference on Knowledge Discovery and Data Mining} (pp. 785--794). ACM. \url{https://doi.org/10.1145/2939672.2939785}
+
+\item Hamnamunir. (n.d.). \emph{AI job anxiety \& career adaptation dataset} [Data set]. Kaggle. \url{https://www.kaggle.com/datasets/hamnamunir/ai-job-anxiety-and-career-adaptation-dataset}
+
+\item Lema\^itre, G., Nogueira, F., \& Aridas, C. K. (2017). Imbalanced-learn: A Python toolbox to tackle the curse of imbalanced datasets in machine learning. \emph{Journal of Machine Learning Research, 18}(17), 1--5.
+
+\item Lundberg, S. M., \& Lee, S.-I. (2017). A unified approach to interpreting model predictions. In \emph{Advances in Neural Information Processing Systems 30} (pp. 4765--4774). Curran Associates.
+
+\item Pedregosa, F., Varoquaux, G., Gramfort, A., Michel, V., Thirion, B., Grisel, O., Blondel, M., Prettenhofer, P., Weiss, R., Dubourg, V., Vanderplas, J., Passos, A., Cournapeau, D., Brucher, M., Perrot, M., \& Duchesnay, E. (2011). Scikit-learn: Machine learning in Python. \emph{Journal of Machine Learning Research, 12}, 2825--2830.
+
+\item Seabold, S., \& Perktold, J. (2010). Statsmodels: Econometric and statistical modeling with Python. In \emph{Proceedings of the 9th Python in Science Conference} (pp. 92--96). \url{https://doi.org/10.25080/Majora-92bf1922-011}
+
+\item Streamlit. (n.d.). \emph{Streamlit documentation}. Retrieved December 26, 2026, from \url{https://docs.streamlit.io/}
+
+\end{references}
+
+% ---------------------------- Appendices -------------------------------------
+\appendix
+
+\section{Meeting Notes}
+\label{app:notes}
+
+\pendingbox{6cm}{Pending team input: chronological meeting notes with dates, attendees, decisions and action items.}
+
+\section{Task List}
+\label{app:tasks}
+
+\pendingbox{6cm}{Pending team input: the group task list with owners and status for each deliverable.}
+
+\end{document}

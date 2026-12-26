@@ -1,0 +1,71 @@
+feature,mean_abs_shap
+numeric__ai_anxiety_score,0.49556014
+numeric__burnout_score,0.15813355
+numeric__job_satisfaction,0.112005614
+numeric__job_ai_replaceability_score,0.08718688
+numeric__perceived_ai_threat_level,0.0455706
+numeric__reskilling_hours_per_month,0.037983265
+numeric__job_security_confidence,0.03590228
+numeric__ai_tools_used_count,0.017678775
+numeric__stress_level,0.014795598
+numeric__sleep_hours_avg,0.013463519
+ordinal__income_bracket,0.011498927
+numeric__social_media_ai_news_hours_per_week,0.01140859
+numeric__age,0.0106880255
+nominal__open_to_ai_collaboration_Yes,0.009819659
+numeric__years_experience,0.008138845
+nominal__country_Philippines,0.0077905483
+nominal__country_United States,0.007529484
+nominal__country_Canada,0.0068087084
+ordinal__ai_exposure_at_work,0.0051426105
+nominal__remote_work_status_Fully Remote,0.0034565083
+ordinal__education_level,0.002960284
+nominal__remote_work_status_Hybrid,0.0028968162
+nominal__country_Bangladesh,0.002879713
+nominal__open_to_ai_collaboration_No,0.0026924508
+nominal__reskilling_platform_YouTube/Self-taught,0.0025581536
+nominal__industry_Education,0.0019431678
+nominal__industry_Technology,0.0015465986
+nominal__coping_mechanism_Networking & Community,0.001433686
+nominal__country_Germany,0.0013169728
+nominal__coping_mechanism_Career Change Planning,0.001178276
+nominal__industry_Transportation & Logistics,0.0011375803
+nominal__mental_health_support_access_No,0.0010947693
+nominal__coping_mechanism_Denial/Avoidance,0.0009564436
+nominal__reskilling_platform_Company Training,0.000828527
+nominal__coping_mechanism_Seeking Therapy/Support,0.0007672358
+nominal__reskilling_platform_University Program,0.0006909908
+nominal__country_United Kingdom,0.0005639439
+nominal__industry_Agriculture,0.00044941093
+nominal__coping_mechanism_No Coping Strategy,0.0004427892
+nominal__country_India,0.00020845432
+nominal__reskilling_platform_Coursera/Udemy,0.0
+nominal__reskilling_platform_None/No platform,0.0
+nominal__mental_health_support_access_Yes,0.0
+nominal__industry_Retail,0.0
+nominal__remote_work_status_On-site,0.0
+nominal__coping_mechanism_Active Upskilling,0.0
+nominal__open_to_ai_collaboration_Unsure,0.0
+nominal__industry_Finance,0.0
+nominal__industry_Media & Entertainment,0.0
+nominal__industry_Manufacturing,0.0
+nominal__gender_Female,0.0
+nominal__gender_Male,0.0
+nominal__gender_Other/Prefer not to say,0.0
+nominal__country_Australia,0.0
+nominal__country_Brazil,0.0
+nominal__country_Egypt,0.0
+nominal__country_France,0.0
+nominal__country_Indonesia,0.0
+nominal__country_Kenya,0.0
+nominal__country_Malaysia,0.0
+nominal__country_Nigeria,0.0
+nominal__country_Pakistan,0.0
+nominal__country_South Africa,0.0
+nominal__country_Turkey,0.0
+nominal__country_Vietnam,0.0
+nominal__industry_Customer Service,0.0
+nominal__industry_Government,0.0
+nominal__industry_Healthcare,0.0
+nominal__industry_Legal,0.0
+nominal__country_UAE,0.0

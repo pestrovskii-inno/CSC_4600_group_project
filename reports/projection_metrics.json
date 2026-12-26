@@ -1,0 +1,20 @@
+{
+  "chosen_method": "holt_damped",
+  "beats_naive_last8": false,
+  "rmse_last8": {
+    "holt_damped": 0.0295,
+    "mean_history": 0.0275,
+    "naive": 0.0273,
+    "sarima": 0.0305
+  },
+  "chosen_method_coverage": {
+    "coverage_80": 0.625,
+    "coverage_95": 0.875
+  },
+  "series_characteristics": {
+    "n_weeks": 44,
+    "mean_share": 0.1001,
+    "share_std": 0.0267,
+    "spearman_week_vs_share_p": 0.5748
+  }
+}
